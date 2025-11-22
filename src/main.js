@@ -41,23 +41,25 @@ console.log(__dirname)
 
 // Database connection and server start
 const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
+
+// Always start the HTTP server so static pages can load
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}`);
+});
+
+// Connect to Mongo in the background and log status (do not exit on failure)
 if (!MONGO_URI) {
   console.error("Missing MONGO_URI/MONGODB_URI in environment. Set MONGO_URI or MONGODB_URI.");
-  process.exit(1);
-}
-
-mongoose
-  .connect(MONGO_URI)
-  .then(() => {
-    console.log("database connected");
-    app.listen(port, () => {
-      console.log(`Example app listening on port ${port}`);
+} else {
+  mongoose
+    .connect(MONGO_URI)
+    .then(() => {
+      console.log("database connected");
+    })
+    .catch((err) => {
+      console.error("Mongo connection error:", err?.message || err);
     });
-  })
-  .catch((err) => {
-    console.error("Mongo connection error:", err?.message || err);
-    process.exit(1);
-  });
+}
 
 // Routes
 app.use("/login", logincheck,);
