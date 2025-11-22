@@ -85,7 +85,7 @@ function createNotificationHTML(notif) {
 // Load notifications
 async function loadNotifications() {
     try {
-        const res = await fetch("http://localhost:3000/notifications", {
+        const res = await fetch("/notifications", {
             method: "GET",
             credentials: "include"
         });
@@ -132,7 +132,7 @@ async function loadNotifications() {
 // Mark notification as read
 async function markAsRead(notifId) {
     try {
-        const res = await fetch(`http://localhost:3000/notifications/${notifId}/read`, {
+        const res = await fetch(`/notifications/${notifId}/read`, {
             method: "POST",
             credentials: "include"
         });
@@ -151,7 +151,7 @@ async function markAsRead(notifId) {
 // Mark all as read
 async function markAllAsRead() {
     try {
-        const res = await fetch("http://localhost:3000/notifications/read-all", {
+        const res = await fetch("/notifications/read-all", {
             method: "POST",
             credentials: "include"
         });

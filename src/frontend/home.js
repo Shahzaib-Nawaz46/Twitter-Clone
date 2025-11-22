@@ -3,10 +3,27 @@
 let currentUser = null;
 let posts = [];
 
+// Lightweight fetch helper with timeout and one retry
+async function apiFetch(url, options = {}, timeoutMs = 8000) {
+    const doFetch = () => fetch(url, options);
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), timeoutMs);
+            const res = await fetch(url, { ...options, signal: controller.signal });
+            clearTimeout(id);
+            return res;
+        } catch (e) {
+            if (attempt === 1) throw e;
+            await new Promise(r => setTimeout(r, 400));
+        }
+    }
+}
+
 // Load current user profile
 async function loadCurrentUser() {
     try {
-        const res = await fetch("http://localhost:3000/profilechange/me", {
+        const res = await apiFetch("/profilechange/me", {
             method: "GET",
             credentials: "include"
         });
@@ -114,7 +131,7 @@ function createPostHTML(post) {
 // Load all posts
 async function loadPosts() {
     try {
-        const res = await fetch("http://localhost:3000/home/posts", {
+        const res = await apiFetch("/home/posts", {
             method: "GET",
             credentials: "include"
         });
@@ -191,7 +208,7 @@ async function createPost() {
     }
 
     try {
-        const res = await fetch("http://localhost:3000/home/posts", {
+        const res = await apiFetch("/home/posts", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -222,7 +239,7 @@ async function createPost() {
 // Like/Unlike a post
 async function toggleLike(postId) {
     try {
-        const res = await fetch(`http://localhost:3000/home/posts/${postId}/like`, {
+        const res = await apiFetch(`/home/posts/${postId}/like`, {
             method: "POST",
             credentials: "include"
         });
@@ -257,7 +274,7 @@ async function toggleLike(postId) {
 // Retweet/Unretweet a post
 async function toggleRetweet(postId) {
     try {
-        const res = await fetch(`http://localhost:3000/home/posts/${postId}/retweet`, {
+        const res = await apiFetch(`/home/posts/${postId}/retweet`, {
             method: "POST",
             credentials: "include"
         });
@@ -307,7 +324,7 @@ function toggleComments(postId) {
 // Load comments for a post
 async function loadComments(postId) {
     try {
-        const res = await fetch(`http://localhost:3000/home/posts/${postId}/comments`, {
+        const res = await apiFetch(`/home/posts/${postId}/comments`, {
             method: "GET",
             credentials: "include"
         });
@@ -355,7 +372,7 @@ async function addComment(postId) {
     }
 
     try {
-        const res = await fetch(`http://localhost:3000/home/posts/${postId}/comment`, {
+        const res = await apiFetch(`/home/posts/${postId}/comment`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

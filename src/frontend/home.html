@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Home</title>
+  <title>X-like UI — Tailwind Static Clone (V3)</title>
   <link rel="stylesheet" href="output.css">
 
   <!-- Font Awesome for real icons -->
@@ -117,7 +117,7 @@
         <nav class="sticky top-20 space-y-3 p-4 md:p-0">
           <ul class="flex flex-col gap-2">
             <li>
-              <a href="index.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <a href="home.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                 <i class="fa-solid fa-house text-xl w-6"></i>
                 <span class="font-medium">Home</span>
               </a>
@@ -318,7 +318,7 @@
       // Load user info in dropdown
       async function loadUserInfo() {
         try {
-          const res = await fetch("http://localhost:3000/profilechange/me", {
+          const res = await fetch("/profilechange/me", {
             method: "GET",
             credentials: "include"
           });

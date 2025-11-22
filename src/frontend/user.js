@@ -19,7 +19,7 @@ async function loadUserProfile() {
   if (!viewedUsername) return;
 
   try {
-    const res = await fetch(`http://localhost:3000/profilechange/user/${encodeURIComponent(viewedUsername)}`, {
+    const res = await fetch(`/profilechange/user/${encodeURIComponent(viewedUsername)}`, {
       method: "GET",
       credentials: "include",
     });
@@ -84,7 +84,7 @@ async function loadUserPosts() {
 
   try {
     const res = await fetch(
-      `http://localhost:3000/home/user-posts/${encodeURIComponent(viewedUsername)}`,
+      `/home/user-posts/${encodeURIComponent(viewedUsername)}`,
       {
         method: "GET",
         credentials: "include",
@@ -120,7 +120,7 @@ async function toggleFollow() {
 
   try {
     const endpoint = isFollowing ? "unfollow" : "follow";
-    const res = await fetch(`http://localhost:3000/profilechange/${endpoint}`, {
+    const res = await fetch(`/profilechange/${endpoint}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -159,7 +159,7 @@ async function startConversation() {
 
   try {
     // Get or create conversation with this user
-    const res = await fetch(`http://localhost:3000/messages/conversation/${encodeURIComponent(viewedUsername)}`, {
+    const res = await fetch(`/messages/conversation/${encodeURIComponent(viewedUsername)}`, {
       method: "GET",
       credentials: "include"
     });

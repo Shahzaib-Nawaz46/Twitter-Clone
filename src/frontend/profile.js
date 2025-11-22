@@ -31,7 +31,7 @@ async function loadSuggestions() {
   if (!whoToFollowList) return;
 
   try {
-    const res = await fetch("http://localhost:3000/profilechange/suggestions", {
+    const res = await fetch("/profilechange/suggestions", {
       method: "GET",
       credentials: "include",
     });
@@ -40,7 +40,6 @@ async function loadSuggestions() {
     if (!res.ok) return;
 
     const users = await res.json();
-    console.log(users.name)
     whoToFollowList.innerHTML = "";
 
     if (!Array.isArray(users) || users.length === 0) {
@@ -123,7 +122,7 @@ async function loadProfile() {
   if (!profileName || !profileUsername || !profileImg) return;
 
   try {
-    const res = await fetch("http://localhost:3000/profilechange/me", {
+    const res = await fetch("/profilechange/me", {
       method: "GET",
       credentials: "include",
     });
@@ -205,7 +204,7 @@ async function loadMyPosts() {
   if (!profilePostsContainer) return;
 
   try {
-    const res = await fetch("http://localhost:3000/home/my-posts", {
+    const res = await fetch("/home/my-posts", {
       method: "GET",
       credentials: "include",
     });
@@ -225,7 +224,7 @@ async function loadMyPosts() {
 
 async function updateProfile(name, username, img) {
   try {
-    const res = await fetch("http://localhost:3000/profilechange/update", {
+    const res = await fetch("/profilechange/update", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

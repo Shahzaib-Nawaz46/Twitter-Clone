@@ -65,7 +65,7 @@ function createPostHTML(post) {
 // Load explore posts
 async function loadExplorePosts() {
     try {
-        const res = await fetch("http://localhost:3000/explore/posts", {
+        const res = await fetch("/explore/posts", {
             method: "GET",
             credentials: "include"
         });
@@ -100,7 +100,7 @@ async function loadExplorePosts() {
 // Load suggested users
 async function loadSuggestedUsers() {
     try {
-        const res = await fetch("http://localhost:3000/explore/suggestions", {
+        const res = await fetch("/explore/suggestions", {
             method: "GET",
             credentials: "include"
         });
@@ -144,7 +144,7 @@ async function loadSuggestedUsers() {
 // Follow user
 async function followUser(username) {
     try {
-        const res = await fetch("http://localhost:3000/profilechange/follow", {
+        const res = await fetch("/profilechange/follow", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
@@ -167,7 +167,7 @@ async function searchPosts(query) {
     }
 
     try {
-        const res = await fetch(`http://localhost:3000/explore/search?q=${encodeURIComponent(query)}`, {
+        const res = await fetch(`/explore/search?q=${encodeURIComponent(query)}`, {
             method: "GET",
             credentials: "include"
         });
@@ -207,7 +207,7 @@ function attachPostEventListeners() {
 // Toggle like
 async function toggleLike(postId) {
     try {
-        const res = await fetch(`http://localhost:3000/home/posts/${postId}/like`, {
+        const res = await fetch(`/home/posts/${postId}/like`, {
             method: "POST",
             credentials: "include"
         });
@@ -237,7 +237,7 @@ async function toggleLike(postId) {
 // Toggle retweet
 async function toggleRetweet(postId) {
     try {
-        const res = await fetch(`http://localhost:3000/home/posts/${postId}/retweet`, {
+        const res = await fetch(`/home/posts/${postId}/retweet`, {
             method: "POST",
             credentials: "include"
         });

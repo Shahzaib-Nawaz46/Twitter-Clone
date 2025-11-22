@@ -7,6 +7,22 @@ let lastMessageCount = 0;
 let autoRefreshInterval = null;
 let lastMessagesLength = 0;
 
+// Lightweight fetch helper with timeout and one retry
+async function apiFetch(url, options = {}, timeoutMs = 8000) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), timeoutMs);
+            const res = await fetch(url, { ...options, signal: controller.signal });
+            clearTimeout(id);
+            return res;
+        } catch (e) {
+            if (attempt === 1) throw e;
+            await new Promise(r => setTimeout(r, 400));
+        }
+    }
+}
+
 // Check URL for conversation parameter
 const urlParams = new URLSearchParams(window.location.search);
 const conversationParam = urlParams.get('conversation');
@@ -27,7 +43,7 @@ function getTimeAgo(date) {
 // Load conversations
 async function loadConversations(showNotifications = false) {
     try {
-        const res = await fetch("http://localhost:3000/messages/conversations", {
+        const res = await apiFetch("/messages/conversations", {
             method: "GET",
             credentials: "include"
         });
@@ -123,7 +139,7 @@ async function loadConversation(conversationId) {
     try {
         currentConversation = conversations.find(c => c._id === conversationId);
         
-        const res = await fetch(`http://localhost:3000/messages/conversation/${conversationId}/messages`, {
+        const res = await apiFetch(`/messages/conversation/${conversationId}/messages`, {
             method: "GET",
             credentials: "include"
         });
@@ -150,7 +166,7 @@ async function loadConversation(conversationId) {
         updateMessagesUI();
 
         // Mark messages as read
-        await fetch(`http://localhost:3000/messages/conversation/${conversationId}/read`, {
+        await apiFetch(`/messages/conversation/${conversationId}/read`, {
             method: "POST",
             credentials: "include"
         });
@@ -259,7 +275,7 @@ async function sendMessage() {
     }
 
     try {
-        const res = await fetch(`http://localhost:3000/messages/conversation/${currentConversation._id}/messages`, {
+        const res = await apiFetch(`/messages/conversation/${currentConversation._id}/messages`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
@@ -360,7 +376,7 @@ function showNewMessageNotification() {
 // Update unread message count badge
 async function updateUnreadCount() {
     try {
-        const res = await fetch("http://localhost:3000/messages/unread-count", {
+        const res = await apiFetch("/messages/unread-count", {
             method: "GET",
             credentials: "include"
         });

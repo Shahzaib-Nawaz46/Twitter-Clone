@@ -32,16 +32,22 @@ router.post("/", async (req, res) => {
   }
 
   //saving data
-
-   const token = jwt.sign({id:user.id},SECRET,{expiresIn:"1h"});
-   res.cookie("session_token",token,{
-    httpOnly:true,
-    secure:false,
-    sameSite:"lax",
-    maxAge:60*60*1000,
-   })
-   
-  res.sendStatus(200)
+  if (!SECRET) {
+    return res.status(500).json({ message: "Server misconfiguration: JWT_SECRET is missing" });
+  }
+  try {
+    const token = jwt.sign({id:user.id},SECRET,{expiresIn:"1h"});
+    const isProd = process.env.NODE_ENV === 'production';
+    res.cookie("session_token",token,{
+      httpOnly:true,
+      secure: isProd,
+      sameSite: isProd ? 'none' : 'lax',
+      maxAge:60*60*1000,
+    })
+    return res.status(200).json({ ok: true })
+  } catch (e) {
+    return res.status(500).json({ message: "Failed to create session" });
+  }
     
    
 });
