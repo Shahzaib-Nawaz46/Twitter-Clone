@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Messages </title>
+  <link rel="stylesheet" href="output.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 9999px; }
+    html.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); }
+    .bg-x-blue { background-color: #1d9bf0; }
+    .text-x-blue { color: #1d9bf0; }
+    .text-muted { color: #6b7280; }
+    .drawer { transform: translateX(-100%); transition: transform .2s ease; }
+    .drawer-open { transform: translateX(0); }
+    @keyframes slide-in {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slide-out {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(100%); opacity: 0; }
+    }
+    .animate-slide-in {
+      animation: slide-in 0.3s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased text-slate-800 bg-slate-50 dark:bg-slate-900 dark:text-slate-100">
+  <header class="fixed top-0 left-0 right-0 bg-white/60 dark:bg-slate-900/60 backdrop-blur z-30 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="h-14 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button id="menuBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-regular fa-envelope fa-lg text-x-blue"></i></button>
+          <h1 class="font-semibold text-lg">Messages</h1>
+        </div>
+        <div class="flex items-center gap-4">
+          <button id="themeToggle" aria-label="Toggle theme" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileOverlay" class="fixed inset-0 z-30 hidden md:hidden" style="background: rgba(0,0,0,0.4);"></div>
+
+  <main class="pt-16 max-w-6xl mx-auto px-4">
+    <div class="grid grid-cols-12 gap-6">
+      <aside id="mobileDrawer" class="col-span-12 md:col-span-3 lg:col-span-3 fixed inset-y-0 left-0 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-40 drawer md:drawer-open md:static md:w-auto md:bg-transparent md:border-0">
+        <nav class="sticky top-20 space-y-3 p-4 md:p-0">
+          <ul class="flex flex-col gap-2">
+            <li><a href="home.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-house text-xl w-6"></i><span class="font-medium">Home</span></a></li>
+            <li><a href="explore.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-hashtag text-xl w-6"></i><span class="font-medium">Explore</span></a></li>
+            <li><a href="notifications.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-regular fa-bell text-xl w-6"></i><span class="font-medium">Notifications</span></a></li>
+            <li><a href="messages.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-regular fa-envelope text-xl w-6"></i><span class="font-medium">Messages</span></a></li>
+            <li><a href="profile.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-user text-xl w-6"></i><span class="font-medium">Profile</span></a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <section class="col-span-12 md:col-span-6 lg:col-span-6">
+        <div class="grid grid-cols-12 gap-4">
+          <!-- Conversations List -->
+          <div class="col-span-12 md:col-span-5">
+            <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[600px]">
+              <div class="p-4 border-b border-slate-200 dark:border-slate-700">
+                <h2 class="font-semibold text-lg mb-3">Messages</h2>
+                <div class="relative">
+                  <input id="search-dms" placeholder="Search conversations" class="w-full rounded-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-x-blue" />
+                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400"></i>
+                </div>
+              </div>
+              <div id="conversations-list" class="flex-1 overflow-y-auto p-2">
+                <!-- Conversations will be loaded here -->
+                <div class="text-center text-muted dark:text-slate-400 py-8">
+                  <i class="fa-regular fa-envelope text-4xl mb-2 opacity-50"></i>
+                  <p>No conversations yet</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Chat Window -->
+          <div class="col-span-12 md:col-span-7">
+            <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl h-[600px] flex flex-col">
+              <div id="conversation-header" class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-900/50">
+                <!-- Conversation header will be loaded here -->
+                <div class="text-center w-full text-muted dark:text-slate-400 py-8">
+                  <i class="fa-regular fa-comment-dots text-4xl mb-2 opacity-50"></i>
+                  <p class="font-medium">Select a conversation to start messaging</p>
+                  <p class="text-sm mt-1">Or message someone from their profile</p>
+                </div>
+              </div>
+              <div id="messages-list" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-slate-900/20">
+                <!-- Messages will be loaded here -->
+              </div>
+              <div id="message-input-container" class="border-t border-slate-200 dark:border-slate-800 p-4 bg-white dark:bg-slate-800 hidden">
+                <div class="flex gap-2 items-end">
+                  <div class="flex-1 relative">
+                    <textarea id="message-input" placeholder="Type a message..." rows="1" class="w-full rounded-2xl px-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-x-blue resize-none" style="max-height: 120px;"></textarea>
+                    <button class="absolute right-2 bottom-2 text-slate-400 hover:text-x-blue p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">
+                      <i class="fa-regular fa-face-smile"></i>
+                    </button>
+                  </div>
+                  <button id="send-message-btn" class="bg-x-blue text-white px-5 py-2.5 rounded-full font-semibold hover:brightness-95 flex items-center gap-2 shadow-lg">
+                    <span>Send</span>
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="col-span-12 md:col-span-3 lg:col-span-3">
+        <div class="sticky top-20 space-y-4">
+          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <h3 class="font-semibold">Message requests</h3>
+            <p class="text-sm text-muted mt-2">Approve or ignore requests.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="h-24"></div>
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const drawer = document.getElementById('mobileDrawer');
+    const overlay = document.getElementById('mobileOverlay');
+    const menuBtn = document.getElementById('menuBtn');
+
+    function setTheme(isDark){ if(isDark){root.classList.add('dark');localStorage.theme='dark';themeIcon.className='fa-solid fa-sun';} else {root.classList.remove('dark');localStorage.theme='light';themeIcon.className='fa-solid fa-moon';}}
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const saved = localStorage.theme; setTheme(saved==='dark'||(!saved&&prefersDark));
+    themeToggle.addEventListener('click',()=>{setTheme(!root.classList.contains('dark'))});
+
+    function openDrawer(open){
+      if(open){
+        drawer.classList.add('drawer-open');
+        if(window.innerWidth<768){ overlay.classList.remove('hidden'); document.body.style.overflow='hidden'; }
+        else { overlay.classList.add('hidden'); document.body.style.overflow=''; }
+      } else {
+        drawer.classList.remove('drawer-open');
+        overlay.classList.add('hidden');
+        document.body.style.overflow='';
+      }
+    }
+    menuBtn.addEventListener('click',()=>{ openDrawer(!drawer.classList.contains('drawer-open')); });
+    overlay.addEventListener('click',()=>openDrawer(false));
+    function syncInitialDrawer(){
+      if(window.innerWidth>=768){ drawer.classList.add('drawer-open'); overlay.classList.add('hidden'); document.body.style.overflow=''; }
+      else { drawer.classList.remove('drawer-open'); overlay.classList.add('hidden'); document.body.style.overflow=''; }
+    }
+    syncInitialDrawer();
+    window.addEventListener('resize',()=>{ if(window.innerWidth>=768){ overlay.classList.add('hidden'); document.body.style.overflow=''; } });
+  </script>
+  <script src="script.js"></script>
+  <script src="messages.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IMGBB Upload Test</title>
+</head>
+<body>
+  <h2>Upload Image to IMGBB</h2>
+
+  <input type="file" id="fileInput" /><br><br>
+  <button onclick="uploadImage()">Upload</button>
+
+  <h3>Response:</h3>
+  <pre id="result"></pre>
+
+  <script>
+    async function uploadImage() {
+      const file = document.getElementById("fileInput").files[0];
+
+      if (!file) {
+        alert("Please select an image first!");
+        return;
+      }
+
+      // Convert file → base64
+      const base64 = await toBase64(file);
+
+      // Prepare form data
+      const formData = new FormData();
+      formData.append("image", base64.split(',')[1]); // remove header part
+
+      // Fetch call
+      fetch("https://api.imgbb.com/1/upload?key=309a72d5d5191822efb1243f4a1c3141", {
+        method: "POST",
+        body: formData
+      })
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("result").textContent = JSON.stringify(data, null, 2);
+        })
+        .catch(err => {
+          document.getElementById("result").textContent = err;
+        });
+    }
+
+    // Convert file to Base64
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+  </script>
+</body>
+</html>

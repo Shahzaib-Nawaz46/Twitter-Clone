@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up</title>
+  <link rel="stylesheet" href="output.css">
+</head>
+<body class="bg-white text-black">
+
+  <div class="flex min-h-screen">
+    
+    <!-- Left Section with Logo -->
+    <div class="hidden md:flex w-1/2 justify-center items-center">
+      <!-- Replace src with your path: src/Assets/logo.svg -->
+      <img src="/src/Assets/logo.svg" alt="X Logo" class="w-[350px] h-[350px] object-contain flex" />
+    </div>
+
+    <!-- Right Section -->
+    <div class="flex flex-col w-full md:w-1/2 justify-center px-6 md:px-20">
+      <h1 class="text-5xl font-bold mb-10">Happening now</h1>
+      <h2 class="text-2xl font-bold mb-6">Join today.</h2>
+
+      <!-- Continue with Google -->
+       <a href="http://localhost:3000/auth/google" class="flex items-center justify-center gap-3  px-4 py-2 rounded-full font-medium">
+         <button class="flex items-center justify-center gap-3 border px-4 py-2 rounded-full w-full font-medium hover:bg-gray-100">
+           <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5" />
+           Continue with Google
+         </button>
+
+       </a>
+
+      <!-- OR Separator -->
+      <div class="flex items-center gap-3 my-4">
+        <div class="w-full h-px bg-gray-300"></div>
+        <p class="text-gray-500 text-sm">OR</p>
+        <div class="w-full h-px bg-gray-300"></div>
+      </div>
+
+      <!-- Create Account Button -->
+      <button id="openFormBtn" class="bg-black text-white px-4 py-2 rounded-full font-medium hover:bg-gray-900">
+        Create account
+      </button>
+
+      <!-- Terms -->
+      <p class="text-xs text-gray-500 mt-3 leading-4">
+        By signing up, you agree to the 
+        <a href="#" class="text-blue-500 hover:underline">Terms of Service</a> and 
+        <a href="#" class="text-blue-500 hover:underline">Privacy Policy</a>, including 
+        <a href="#" class="text-blue-500 hover:underline">Cookie Use</a>.
+      </p>
+
+      <!-- Sign in -->
+      <div class="mt-10">
+        <p class="font-medium mb-2">Already have an account?</p>
+        <button class="border px-4 py-2 rounded-full font-medium hover:bg-gray-100 w-full">
+         <a href="login.html" > Sign in </a> 
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Popup Form -->
+  <div id="signUpForm" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+    <div class="bg-white w-96 p-6 rounded-xl relative">
+
+      <!-- Cancel Button (X) -->
+      <button id="closeFormBtn" class="absolute top-3 right-3 text-xl hover:text-red-500">
+        &times;
+      </button>
+
+      <h2 class="text-xl font-bold mb-4 text-center">Create your account</h2>
+
+      <input type="text" placeholder="Name" class="w-full border rounded-lg p-2 mb-3" id="name" />
+              <input type="text" placeholder="User name" class="w-full border rounded-lg p-2 mb-3" id="username" required/>
+      <input type="email" placeholder="Email" class="w-full border rounded-lg p-2 mb-3" id="email" required />
+      <input type="password" placeholder="Password" class="w-full border rounded-lg p-2 mb-4" id="password" required/>
+       
+      <button class="bg-black text-white w-full py-2 rounded-full hover:bg-gray-900" id="sign-up-Btn">
+        Sign Up
+      </button>
+    </div>
+  </div>
+
+<script src="script.js">
+ 
+</script>
+
+</body>
+</html>

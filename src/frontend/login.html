@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in</title>
+  <link rel="stylesheet" href="output.css">
+</head>
+<body class="bg-white text-black">
+
+  <div class="flex min-h-screen">
+    <!-- Left Section (Logo) -->
+    <div class="hidden md:flex w-1/2 justify-center items-center">
+      <!-- Replace src with your own logo -->
+      <img src="../Assets/logo.svg" alt="X Logo" class="w-[300px] h-[300px] object-contain"  />
+    </div>
+
+    <!-- Right Section -->
+    <div class="flex flex-col justify-center w-full md:w-1/2 px-6 md:px-20">
+      <h1 class="text-5xl font-bold mb-8 ">Sign in to X</h1>
+
+      <!-- Email Input -->
+      <input type="email" placeholder="Email" 
+             class="w-full border rounded-lg p-3 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" id="email" />
+
+      <!-- Password Input -->
+      <input type="password" placeholder="Password" 
+             class="w-full border rounded-lg p-3 mb-6 focus:outline-none focus:ring-2 focus:ring-blue-500" id="password"/>
+
+      <!-- Sign in Button -->
+      <button class="bg-black text-white w-full py-2 rounded-full font-medium hover:bg-gray-900" id="login-btn">
+        Sign in
+      </button>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3 my-6">
+        <div class="w-full h-px bg-gray-300"></div>
+        <p class="text-gray-500 text-sm">OR</p>
+        <div class="w-full h-px bg-gray-300"></div>
+      </div>
+
+      <!-- Continue with Google -->
+       <a href="http://localhost:3000/auth/google">
+
+         <button class="flex items-center justify-center gap-3 border px-4 py-2 rounded-full font-medium hover:bg-gray-100" id="login-google">
+           <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5" />
+           Continue with Google
+         </button>
+       </a>
+
+      <!-- Links -->
+      <p class="text-xs text-gray-500 mt-4 leading-4">
+        By signing in, you agree to the 
+        <a href="#" class="text-blue-500 hover:underline">Terms of Service</a> and 
+        <a href="#" class="text-blue-500 hover:underline">Privacy Policy</a>, including 
+        <a href="#" class="text-blue-500 hover:underline">Cookie Use</a>.
+      </p>
+
+      <!-- Back to Sign Up -->
+      <div class="mt-8">
+        <p class="text-gray-700 mb-2">Don’t have an account?</p>
+        <a href="sign-up.html" 
+           class="border px-4 py-2 rounded-full font-medium hover:bg-gray-100 w-full text-center block">
+          Sign-up
+        </a>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="./script.js"></script>
+  <script src="./home.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notifications</title>
+  <link rel="stylesheet" href="output.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 9999px; }
+    html.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); }
+    .bg-x-blue { background-color: #1d9bf0; }
+    .text-x-blue { color: #1d9bf0; }
+    .text-muted { color: #6b7280; }
+    .drawer { transform: translateX(-100%); transition: transform .2s ease; }
+    .drawer-open { transform: translateX(0); }
+  </style>
+</head>
+<body class="antialiased text-slate-800 bg-slate-50 dark:bg-slate-900 dark:text-slate-100">
+  <header class="fixed top-0 left-0 right-0 bg-white/60 dark:bg-slate-900/60 backdrop-blur z-30 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="h-14 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button id="menuBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-regular fa-bell fa-lg text-x-blue"></i></button>
+          <h1 class="font-semibold text-lg">Notifications</h1>
+        </div>
+        <div class="flex items-center gap-4">
+          <button id="themeToggle" aria-label="Toggle theme" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileOverlay" class="fixed inset-0 z-30 hidden md:hidden" style="background: rgba(0,0,0,0.4);"></div>
+
+  <main class="pt-16 max-w-6xl mx-auto px-4">
+    <div class="grid grid-cols-12 gap-6">
+      <aside id="mobileDrawer" class="col-span-12 md:col-span-3 lg:col-span-3 fixed inset-y-0 left-0 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-40 drawer md:drawer-open md:static md:w-auto md:bg-transparent md:border-0">
+        <nav class="sticky top-20 space-y-3 p-4 md:p-0">
+          <ul class="flex flex-col gap-2">
+            <li><a href="home.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-house text-xl w-6"></i><span class="font-medium">Home</span></a></li>
+            <li><a href="explore.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-hashtag text-xl w-6"></i><span class="font-medium">Explore</span></a></li>
+            <li><a href="notifications.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-regular fa-bell text-xl w-6"></i><span class="font-medium">Notifications</span></a></li>
+            <li><a href="messages.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-regular fa-envelope text-xl w-6"></i><span class="font-medium">Messages</span></a></li>
+            <li><a href="profile.html" class="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-user text-xl w-6"></i><span class="font-medium">Profile</span></a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <section class="col-span-12 md:col-span-6 lg:col-span-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-semibold text-lg">Notifications</h2>
+          <button id="mark-all-read" class="text-sm text-x-blue hover:underline">Mark all as read</button>
+        </div>
+        <div id="notifications-container" class="space-y-4">
+          <!-- Notifications will be loaded here -->
+        </div>
+      </section>
+
+      <aside class="col-span-12 md:col-span-3 lg:col-span-3">
+        <div class="sticky top-20 space-y-4">
+          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <h3 class="font-semibold">Manage notifications</h3>
+            <p class="text-sm text-muted mt-2">Customize what you get notified about.</p>
+            <button class="mt-3 bg-x-blue text-white px-4 py-1.5 rounded-full">Open settings</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="h-24"></div>
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const drawer = document.getElementById('mobileDrawer');
+    const overlay = document.getElementById('mobileOverlay');
+    const menuBtn = document.getElementById('menuBtn');
+
+    function setTheme(isDark){ if(isDark){root.classList.add('dark');localStorage.theme='dark';themeIcon.className='fa-solid fa-sun';} else {root.classList.remove('dark');localStorage.theme='light';themeIcon.className='fa-solid fa-moon';}}
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const saved = localStorage.theme; setTheme(saved==='dark'||(!saved&&prefersDark));
+    themeToggle.addEventListener('click',()=>{setTheme(!root.classList.contains('dark'))});
+
+    function openDrawer(open){
+      if(open){
+        drawer.classList.add('drawer-open');
+        if(window.innerWidth<768){ overlay.classList.remove('hidden'); document.body.style.overflow='hidden'; }
+        else { overlay.classList.add('hidden'); document.body.style.overflow=''; }
+      } else {
+        drawer.classList.remove('drawer-open');
+        overlay.classList.add('hidden');
+        document.body.style.overflow='';
+      }
+    }
+    menuBtn.addEventListener('click',()=>{ openDrawer(!drawer.classList.contains('drawer-open')); });
+    overlay.addEventListener('click',()=>openDrawer(false));
+    function syncInitialDrawer(){
+      if(window.innerWidth>=768){ drawer.classList.add('drawer-open'); overlay.classList.add('hidden'); document.body.style.overflow=''; }
+      else { drawer.classList.remove('drawer-open'); overlay.classList.add('hidden'); document.body.style.overflow=''; }
+    }
+    syncInitialDrawer();
+    window.addEventListener('resize',()=>{ if(window.innerWidth>=768){ overlay.classList.add('hidden'); document.body.style.overflow=''; } });
+  </script>
+  <script src="script.js"></script>
+  <script src="notifications.js"></script>
+</body>
+</html>
