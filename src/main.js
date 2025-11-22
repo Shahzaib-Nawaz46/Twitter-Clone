@@ -16,7 +16,6 @@ import logout from "./backend/Routes/logout.js"
 import usernamecheck from "./backend/Routes/usernamecheck.js"
 import {VerifyUsername} from "./backend/Routes/username.js"
 import usernameInsert from "./backend/Routes/username-insert.js"
-import { console } from "inspector";
 import profilechange from "./backend/Routes/profile-changing.js"
 import homeRoute from "./backend/Routes/home.js"
 import notificationsRoute from "./backend/Routes/notifications.js"
@@ -29,6 +28,8 @@ app.use(cors());
 const port = process.env.PORT || 3000;
 app.use(express.json());
 app.use(cookieParser());
+// behind Railway/Proxies, trust proxy for secure cookies and correct IPs
+app.set('trust proxy', 1);
 
 // Fix for __dirname in ES Modules
 const __filename = fileURLToPath(import.meta.url);
@@ -39,9 +40,9 @@ console.log(__dirname)
 
 
 // Database connection and server start
-const MONGO_URI = process.env.MONGO_URI;
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
 if (!MONGO_URI) {
-  console.error("Missing MONGO_URI in environment. Create .env and set MONGO_URI.");
+  console.error("Missing MONGO_URI/MONGODB_URI in environment. Set MONGO_URI or MONGODB_URI.");
   process.exit(1);
 }
 
