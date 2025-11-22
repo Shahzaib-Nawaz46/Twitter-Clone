@@ -4,7 +4,6 @@ const router = express.Router()
 
 router.post("/",async(req,res) =>{
     const {username} = req.body;
-    console.log(username)
    try{
      const user = await Data.findOne({ username:username })
     
@@ -14,7 +13,7 @@ router.post("/",async(req,res) =>{
         return res.send({exists:true})
      }
    } catch(err){
-    console.log(err)
+    return res.status(500).json({ message: "Failed to check username" })
    }
 })
 

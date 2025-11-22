@@ -55,10 +55,10 @@ function createPostHTML(post) {
     return `
         <article class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-6" data-post-id="${post._id}">
             <div class="flex gap-3">
-                <img src="${post.author.img || 'https://i.pravatar.cc/48'}" class="rounded-full w-12 h-12" />
+                <img src="${post.author.img || 'https://i.pravatar.cc/48'}" class="rounded-full w-12 h-12 cursor-pointer" onclick="window.location.href='user.html?username=${(post.author.username || '').replace('@', '')}'" />
                 <div class="flex-1">
                     <div class="flex items-center gap-2">
-                        <span class="font-semibold">${post.author.name}</span>
+                        <span class="font-semibold cursor-pointer hover:underline" onclick="window.location.href='user.html?username=${(post.author.username || '').replace('@', '')}'">${post.author.name}</span>
                         <span class="text-sm text-muted dark:text-slate-400">${post.author.username} · ${timeAgo}</span>
                         <div class="ml-auto text-muted dark:text-slate-400"><i class="fa-solid fa-ellipsis"></i></div>
                     </div>
@@ -167,8 +167,8 @@ function renderNewsList(allPosts) {
         const truncated = title.length > 70 ? title.slice(0, 67) + '…' : title;
         return `
             <li class="flex gap-3">
-                <img src="${p.author.img || 'https://i.pravatar.cc/40'}" alt="avatar" class="w-10 h-10 rounded-md object-cover"/>
-                <div class="flex-1">
+                <img src="${p.author.img || 'https://i.pravatar.cc/40'}" alt="avatar" class="w-10 h-10 rounded-md object-cover cursor-pointer" onclick="window.location.href='user.html?username=${(p.author.username || '').replace('@', '')}'"/>
+                <div class="flex-1 cursor-pointer" onclick="window.location.href='user.html?username=${(p.author.username || '').replace('@', '')}'">
                     <div class="font-medium text-sm">${truncated || 'New post'}</div>
                     <div class="text-xs text-muted dark:text-slate-400 mt-1">${p.author.username} · ${timeAgo}</div>
                 </div>

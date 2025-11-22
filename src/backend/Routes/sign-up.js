@@ -10,13 +10,12 @@ router.post("/", async(req,res)=>{
     const {email,password,name,username} = req.body
   
   if(!email || !password ){
-    res.send("enter email and password")
+    return res.status(400).json({ message: "Enter email and password" });
   }
 
     const existingUser = await Data.findOne({email});
     if (existingUser) {
-        console.log("exist mail")
-        return res.status(409).send("Account already exists");
+        return res.status(409).json({ message: "Account with this email already exists" });
         
     }
 
@@ -30,11 +29,9 @@ router.post("/", async(req,res)=>{
   try{
 
     const SavedUser = await Newuser.save()
-    res.status(201).json({message:"new user inserted",email:"email"})
-    console.log("data insetred")
+    res.status(201).json({message:"new user inserted",email:email})
   } catch(err){
-    console.log("something else",err)
-    res.status(409)
+    return res.status(409).json({ message: "Failed to create account" })
   }
   
 })

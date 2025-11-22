@@ -21,6 +21,7 @@ import homeRoute from "./backend/Routes/home.js"
 import notificationsRoute from "./backend/Routes/notifications.js"
 import messagesRoute from "./backend/Routes/messages.js"
 import exploreRoute from "./backend/Routes/explore.js" 
+import emailcheck from "./backend/Routes/emailcheck.js"
 
 
 const app = express();
@@ -31,10 +32,17 @@ app.use(cookieParser());
 // behind Railway/Proxies, trust proxy for secure cookies and correct IPs
 app.set('trust proxy', 1);
 
+// Simple request logger to debug routing/502 issues
+if (process.env.NODE_ENV !== 'production') {
+  app.use((req, res, next) => {
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+    next();
+  });
+}
+
 // Fix for __dirname in ES Modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-console.log(__dirname)
 
 
 
@@ -62,6 +70,10 @@ if (!MONGO_URI) {
 }
 
 // Routes
+// Health check for Railway
+app.get('/healthz', (req, res) => {
+  res.status(200).send('ok');
+});
 app.use("/login", logincheck,);
 app.use("/signup", SignUPRoute);
 app.use("/profile",profile)
@@ -69,6 +81,7 @@ app.use("/auth",GoogleAuth)
 app.use("/googlelogin",googleCallback)
 app.use("/logout",logout)
 app.use("/usernamecheck",usernamecheck)
+app.use("/emailcheck", emailcheck)
 app.use("/usernameinsert",usernameInsert)
 app.use("/profilechange",profilechange)  //changing profile 
 app.use("/home",homeRoute)  //home routes for posts

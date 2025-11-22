@@ -20,6 +20,43 @@ const searchBtn = document.getElementById("search-btn");
 
 let currentUsernameClean = null;
 
+// helpers for inline errors
+function ensureErrorEl(forEl) {
+  if (!forEl) return null;
+  let el = forEl.parentElement?.querySelector?.('.form-error');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'form-error text-red-600 text-sm mt-1';
+    forEl.parentElement?.appendChild?.(el);
+  }
+  return el;
+}
+
+function showError(forEl, message) {
+  const el = ensureErrorEl(forEl);
+  if (el) el.textContent = message || '';
+  if (forEl) forEl.classList.add('border-red-500');
+}
+
+function clearError(forEl) {
+  const el = forEl?.parentElement?.querySelector?.('.form-error');
+  if (el) el.textContent = '';
+  if (forEl) forEl.classList.remove('border-red-500');
+}
+
+function isValidEmail(v) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || '');
+}
+
+// simple debounce
+function debounce(fn, delay = 400) {
+  let t;
+  return (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), delay);
+  };
+}
+
 
 
 if(openBtn){
@@ -36,17 +73,21 @@ if(closeBtn){
 //sign up req to backend 
 async function SignUP(UserEmail,UserPassword,UserName,Username) {
     try {
-        const res = await fetch("http://localhost:3000/signup", {
+        const res = await fetch("/signup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email: UserEmail, password: UserPassword,name:UserName,username:Username })
         })
-        const data = await res
-        if(data.status==201){
-                window.location.href = "./login.html";
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          if (err?.message?.toLowerCase().includes('email')) showError(email, err.message);
+          else if (err?.message?.toLowerCase().includes('username')) showError(UserName, err.message);
+          else showError(SignUpBtn, err.message || 'Failed to sign up');
+          return;
         }
+        window.location.href = "./login.html";
     } catch (err) {
-        console.log(err)
+        showError(SignUpBtn, 'Network error. Please try again.');
     }
 }
 
@@ -54,84 +95,126 @@ async function SignUP(UserEmail,UserPassword,UserName,Username) {
 
 //sending req to backend to create a account for user
 if(SignUpBtn){
-    SignUpBtn.addEventListener("click",()=>{
-      let UserEmail = email.value
-      let UserPassword = password.value
-      let Name = nam.value  //enter first and last of user 
-      let USERNAME =UserName.value //actual username of user
-      
+    SignUpBtn.addEventListener("click",(e)=>{
+      e.preventDefault();
+      clearError(email); clearError(password); clearError(UserName); clearError(nam);
+
+      const UserEmail = email?.value?.trim();
+      const UserPassword = password?.value || '';
+      const Name = nam?.value?.trim();  //enter first and last of user 
+      const USERNAME = UserName?.value?.trim(); //actual username of user
+
+      let invalid = false;
+      if (!Name) { showError(nam, 'Name is required'); invalid = true; }
+      if (!isValidEmail(UserEmail)) { showError(email, 'Enter a valid email'); invalid = true; }
+      if (!UserPassword || UserPassword.length < 6) { showError(password, 'Password must be at least 6 characters'); invalid = true; }
+      if (!USERNAME) { showError(UserName, 'Username is required'); invalid = true; }
+      if (USERNAME && !USERNAME.startsWith('@')) { showError(UserName, 'Username must start with @'); invalid = true; }
+      if (invalid) return;
+
       SignUP(UserEmail,UserPassword,Name,USERNAME)
-      console.log("everything is good")
     })
 
-}
-//username conditions
-if(UserName){
-    UserName.addEventListener("input", () => {
-      if (!UserName.value.startsWith("@")) {
-        UserName.value = "@" + UserName.value.replace("@", "");
-      }
-    });
-
-}
-
-//checking user for login
-
-async function logincheck(UserEmail, UserPassword) {
-     try {
-        const res = await fetch("http://localhost:3000/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: UserEmail, password: UserPassword }),
-            credentials: "include"
-        })
-        const data = await res
-        console.log(data.ok)
-        if(data.ok){
-           window.location.href = "home.html"
-        }
-       
-        
-    } catch (err) {
-        console.log(err)
-    }
 }
 
 if(loginbtn){
-    loginbtn.addEventListener("click",()=>{
-        let UserEmail = email.value
-        let UserPassword = password.value
+    loginbtn.addEventListener("click",(e)=>{
+        e.preventDefault();
+        clearError(loginbtn); clearError(email); clearError(password);
+        const UserEmail = email?.value?.trim();
+        const UserPassword = password?.value || '';
+        if (!isValidEmail(UserEmail)) { showError(email, 'Enter a valid email'); return; }
+        if (!UserPassword) { showError(password, 'Password is required'); return; }
+        logincheck(UserEmail,UserPassword)
         
-      logincheck(UserEmail,UserPassword)
-      
     })
 
 }
 
+if(UserName){
+    const checkUsername = debounce(async () => {
+      const raw = UserName.value.trim();
+      if (!raw) { clearError(UserName); return; }
+      let toCheck = raw.startsWith('@') ? raw : `@${raw}`;
+      if (!toCheck.startsWith('@')) toCheck = '@' + toCheck;
+      // keep field normalized
+      if (UserName.value !== toCheck) UserName.value = toCheck;
 
-console.log(logout)
+      // require at least 2 chars after @
+      const naked = toCheck.substring(1);
+      if (naked.length < 2) { clearError(UserName); return; }
+
+      try {
+        const res = await fetch('/usernamecheck', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: toCheck })
+        });
+        const data = await res.json();
+        if (data.exists) {
+          showError(UserName, 'Username is not available');
+        } else {
+          const el = ensureErrorEl(UserName);
+          if (el) { el.textContent = 'Username is available'; el.classList.remove('text-red-600'); el.classList.add('text-green-600'); }
+          UserName.classList.remove('border-red-500');
+        }
+      } catch(e) {
+        // silent failure
+      }
+    }, 500);
+
+    UserName.addEventListener('input', () => {
+      if (!UserName.value.startsWith('@')) {
+        UserName.value = '@' + UserName.value.replace('@', '');
+      }
+      const el = ensureErrorEl(UserName);
+      if (el) { el.classList.remove('text-green-600'); el.classList.add('text-red-600'); }
+      checkUsername();
+    });
+}
+
+// live email availability check on signup
+if (email && SignUpBtn) {
+  const checkEmail = debounce(async () => {
+    const v = email.value.trim();
+    if (!isValidEmail(v)) { showError(email, 'Enter a valid email'); return; }
+    try {
+      const res = await fetch('/emailcheck', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: v })
+      });
+      const data = await res.json();
+      if (data.exists) {
+        showError(email, 'Email already exists');
+      } else {
+        clearError(email);
+      }
+    } catch(e) {
+      // ignore
+    }
+  }, 500);
+  email.addEventListener('input', checkEmail);
+}
 
 //log-out
 if(logout){
 
     logout.addEventListener("click",async()=>{
         try{
-            const res = await fetch("http://localhost:3000/logout",{
+            const res = await fetch("/logout",{
                 method: "POST",
                 credentials: "include" 
             })
-            const data = await res
-            if(data.ok){
+            if(res.ok){
                 window.location.href = "login.html"
             }
-            console.log(data)
+            console.log(res)
         } catch(err){
             console.log(err)
         }
     })
 }
 
-
+//search functionality
 async function searchUser(term) {
   if (!term) {
     if (searchResult) {
@@ -142,7 +225,7 @@ async function searchUser(term) {
   }
 
   try {
-    const res = await fetch("http://localhost:3000/profilechange/search", {
+    const res = await fetch("/profilechange/search", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -221,7 +304,7 @@ if (searchResult) {
 
 async function loadCurrentUser() {
   try {
-    const res = await fetch("http://localhost:3000/profilechange/me", {
+    const res = await fetch("/profilechange/me", {
       method: "GET",
       credentials: "include",
     });
@@ -246,7 +329,7 @@ if (searchInput) {
 if (!window.location.pathname.includes('messages.html')) {
   async function updateMessageBadge() {
     try {
-      const res = await fetch("http://localhost:3000/messages/unread-count", {
+      const res = await fetch("/messages/unread-count", {
         method: "GET",
         credentials: "include"
       });
@@ -286,7 +369,7 @@ if (!window.location.pathname.includes('messages.html')) {
 async function usernamecheck(params) {
     const usernameinput = document.getElementById("usernameInput");
     const username = usernameinput.value
-    const res = await fetch("http://localhost:3000/usernamecheck",{
+    const res = await fetch("/usernamecheck",{
         method:"POST",
           headers: {
             "Content-Type": "application/json"
@@ -297,16 +380,12 @@ async function usernamecheck(params) {
     const value = data.exists
 
     if(!value){                              //returning false its mean no user exists from this name
-      console.log("username is ava")
       const resultText = document.getElementById("resultText")
       resultText.innerHTML = "Username is ava you can set this username"
       nextBtn.disabled = false;
       nextBtn.style.cursor = "pointer"
-
-      console.log(data)
     } else {
         resultText.innerHTML = "Username is not ava try another"
-        console.log("username is not ava")
     }
 }
 
